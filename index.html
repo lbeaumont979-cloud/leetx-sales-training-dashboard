@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leetx销售校招生培养管理看板</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-copy">
+      <div class="logo">Leetx</div>
+      <p class="eyebrow">销售校招生培养系统</p>
+      <h1>每天更新状态，每周闭环任务，每月看见成长</h1>
+      <p class="login-desc">学生看到自己的阶段任务、长期任务和新发布任务；管理员发布任务、查看所有人进度，并能拉取两个人做完成情况对比。</p>
+      <div class="login-benefits">
+        <div><strong>学生端</strong><span>我的任务、模板链接、每日/每周状态更新</span></div>
+        <div><strong>管理员端</strong><span>发布任务、查看进度、学生对比、导入导出数据</span></div>
+        <div><strong>GitHub可部署</strong><span>静态页面先上线，后续可替换为真实数据库</span></div>
+      </div>
+    </div>
+
+    <form class="login-card" id="loginForm">
+      <h2>登录</h2>
+      <p>7名销售和管理员都使用统一密码：<strong>leetx</strong></p>
+      <label>
+        账号
+        <input id="accountInput" autocomplete="username" placeholder="例如：陆毅 / luyi / admin">
+      </label>
+      <label>
+        密码
+        <input id="passwordInput" type="password" autocomplete="current-password" placeholder="leetx">
+      </label>
+      <button class="primary-btn" type="submit">进入看板</button>
+      <div class="account-help">
+        学生账号：陆毅、何程、徐强、范增龙、叶文俊、迟宏瑞、李豫扬<br>
+        也支持拼音账号：luyi、hecheng、xuqiang、fanzenglong、yewenjun、chihongrui、liyuyang<br>
+        管理员账号：admin
+      </div>
+    </form>
+  </section>
+
+  <section class="app hidden" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo small">Leetx</div>
+        <div class="brand-copy">
+          <strong>销售校招生培养管理看板</strong>
+          <span>任务发布 · 状态更新 · 进度对比 · 模板路径</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn" id="exportDataBtn">导出JSON</button>
+        <label class="import-btn">
+          导入JSON
+          <input type="file" id="importDataInput" accept="application/json">
+        </label>
+        <span class="user-pill" id="userPill"></span>
+        <button class="ghost-btn" id="logoutBtn">退出</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero-grid">
+        <div class="panel welcome-panel">
+          <span class="role-tag" id="roleTag"></span>
+          <h1 id="welcomeTitle"></h1>
+          <p id="welcomeText"></p>
+          <div class="quick-cards" id="quickCards"></div>
+        </div>
+        <div class="panel progress-panel">
+          <div class="progress-head">
+            <div>
+              <h2 id="progressTitle">我的进度</h2>
+              <p id="progressSubtitle">本阶段任务完成情况</p>
+            </div>
+            <select id="periodSelect" aria-label="选择阶段"></select>
+          </div>
+          <div class="ring" id="progressRing"><span id="progressPercent">0%</span></div>
+          <div class="metric-row" id="metricRow"></div>
+        </div>
+      </section>
+
+      <nav class="tabs" id="tabs">
+        <button class="tab-btn active" data-view="student">学生任务</button>
+        <button class="tab-btn" data-view="map">模板路径图</button>
+        <button class="tab-btn admin-only" data-view="admin">管理员总览</button>
+        <button class="tab-btn admin-only" data-view="compare">进度对比</button>
+        <button class="tab-btn admin-only" data-view="publish">发布任务</button>
+      </nav>
+
+      <section class="view" id="studentView">
+        <div class="section-title">
+          <div>
+            <h2 id="studentTaskTitle">我的任务</h2>
+            <p>点击任务后在右侧更新状态；建议每周至少更新一次，关键项目可每日更新。</p>
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-task-filter="all">全部</button>
+            <button class="filter-btn" data-task-filter="new">新任务</button>
+            <button class="filter-btn" data-task-filter="stage">本阶段</button>
+            <button class="filter-btn" data-task-filter="long">长期任务</button>
+            <button class="filter-btn" data-task-filter="risk">有卡点</button>
+          </div>
+        </div>
+        <div class="task-workbench">
+          <div class="task-list" id="taskList"></div>
+          <aside class="panel update-panel" id="updatePanel"></aside>
+        </div>
+      </section>
+
+      <section class="view hidden" id="mapView">
+        <div class="section-title">
+          <div>
+            <h2>31个Sheet模板路径图</h2>
+            <p>学生只需要理解：当前任务在哪条主线、上游来自哪里、下游交给谁。</p>
+          </div>
+          <div class="filter-row">
+            <button class="lane-btn active" data-lane="all">全部</button>
+            <button class="lane-btn" data-lane="control">总控评价</button>
+            <button class="lane-btn" data-lane="industry">行业线</button>
+            <button class="lane-btn" data-lane="customer">客户线</button>
+            <button class="lane-btn" data-lane="project">项目线</button>
+            <button class="lane-btn" data-lane="knowledge">知识沉淀</button>
+          </div>
+        </div>
+        <div class="map-layout">
+          <div class="panel map-panel">
+            <svg id="mapCanvas" class="map-canvas" viewBox="0 0 1600 1125" role="img" aria-label="销售校招生31个Sheet模板路径图"></svg>
+          </div>
+          <aside class="panel sheet-panel" id="sheetPanel"></aside>
+        </div>
+      </section>
+
+      <section class="view hidden admin-only" id="adminView">
+        <div class="section-title">
+          <div>
+            <h2>管理员总览</h2>
+            <p>查看7名销售的任务进度、最近更新和主要卡点。</p>
+          </div>
+          <button class="primary-btn" id="publishShortcutBtn">发布新任务</button>
+        </div>
+        <div class="admin-cards" id="adminCards"></div>
+        <div class="panel table-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th>账号</th>
+                <th>本阶段</th>
+                <th>已完成</th>
+                <th>进行中</th>
+                <th>待确认</th>
+                <th>有卡点</th>
+                <th>最近更新</th>
+                <th>关键问题</th>
+              </tr>
+            </thead>
+            <tbody id="adminTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view hidden admin-only" id="compareView">
+        <div class="section-title">
+          <div>
+            <h2>拉取对比</h2>
+            <p>选择两名销售，比较任务完成率、状态分布、更新时间和卡点。</p>
+          </div>
+          <div class="compare-picker">
+            <select id="compareA"></select>
+            <select id="compareB"></select>
+          </div>
+        </div>
+        <div class="compare-grid" id="compareGrid"></div>
+        <div class="panel table-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>任务</th>
+                <th id="compareAHead">学生A</th>
+                <th id="compareBHead">学生B</th>
+                <th>模板</th>
+                <th>任务类型</th>
+              </tr>
+            </thead>
+            <tbody id="compareTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view hidden admin-only" id="publishView">
+        <div class="section-title">
+          <div>
+            <h2>发布任务</h2>
+            <p>任务可以指定给一个人、多人或全部销售；钉钉模板链接可以直接填在这里。</p>
+          </div>
+        </div>
+        <form class="panel publish-form" id="publishForm">
+          <div class="form-grid">
+            <label>
+              任务名称
+              <input id="taskTitleInput" required placeholder="例如：6月行业动态月报">
+            </label>
+            <label>
+              任务阶段
+              <select id="taskPeriodInput"></select>
+            </label>
+            <label>
+              任务类型
+              <select id="taskTypeInput">
+                <option value="new">新任务</option>
+                <option value="stage">阶段任务</option>
+                <option value="long">长期任务</option>
+              </select>
+            </label>
+            <label>
+              关联模板 / Sheet
+              <select id="taskSheetInput"></select>
+            </label>
+            <label>
+              截止日期
+              <input id="taskDueInput" type="date">
+            </label>
+            <label>
+              钉钉文档模板链接
+              <input id="taskTemplateUrlInput" placeholder="https://...">
+            </label>
+          </div>
+          <label>
+            任务说明
+            <textarea id="taskDescriptionInput" rows="4" placeholder="写清楚要交什么、怎样算合格、更新频率。"></textarea>
+          </label>
+          <div class="assignee-box">
+            <div class="assignee-head">
+              <strong>指定人员</strong>
+              <button class="ghost-btn small-btn" type="button" id="selectAllStudentsBtn">全选/取消全选</button>
+            </div>
+            <div class="assignee-grid" id="assigneeGrid"></div>
+          </div>
+          <button class="primary-btn" type="submit">发布任务</button>
+        </form>
+      </section>
+    </main>
+  </section>
+
+  <script src="./assets/app.js"></script>
+</body>
+</html>
